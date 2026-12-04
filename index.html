@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>We Talk — Результаты студентов</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --dusk-deep:#262a46;
+    --dusk-soft:#3a3f66;
+    --cream:#faf6ec;
+    --card:#fffdf8;
+    --amber:#cf9d53;
+    --amber-deep:#b07f31;
+    --ink:#2b2b2b;
+    --ink-dim:#8a8378;
+    --border:#ded2bd;
+    --good:#3f7a4e;
+    --bad:#b5433a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Times New Roman', Times, serif;
+    background:var(--cream); color:var(--ink);
+  }
+  header{
+    background:linear-gradient(160deg, var(--dusk-deep), var(--dusk-soft));
+    color:#f3ead9; padding:28px 20px; text-align:center;
+  }
+  header h1{margin:0 0 6px; font-size:26px; letter-spacing:0.5px;}
+  header p{margin:0; opacity:0.75; font-size:14px;}
+  .wrap{max-width:760px; margin:0 auto; padding:20px 16px 60px;}
+  .crumbs{font-size:14px; color:var(--ink-dim); margin-bottom:16px;}
+  .crumbs a{color:var(--amber-deep); text-decoration:none; cursor:pointer;}
+  .crumbs a:hover{text-decoration:underline;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px;}
+  .tile{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:18px 14px; text-align:center; cursor:pointer; transition:transform .15s, box-shadow .15s;
+  }
+  .tile:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(38,42,70,0.1);}
+  .tile .icon{font-size:30px; margin-bottom:8px;}
+  .tile .name{font-size:16px; font-weight:bold;}
+  .tile .meta{font-size:12px; color:var(--ink-dim); margin-top:4px;}
+  .empty{color:var(--ink-dim); font-style:italic; padding:30px 0; text-align:center;}
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;}
+  th, td{padding:9px 10px; border-bottom:1px solid var(--border); font-size:13.5px; text-align:left; vertical-align:top;}
+  th{background:#f3ead9; color:var(--dusk-deep); font-size:12.5px; text-transform:uppercase; letter-spacing:0.4px;}
+  tr:last-child td{border-bottom:none;}
+  .ok{color:var(--good); font-weight:bold;}
+  .no{color:var(--bad); font-weight:bold;}
+  .loading{color:var(--ink-dim); padding:30px 0; text-align:center; font-style:italic;}
+  .err{color:var(--bad); padding:14px; border:1px solid var(--bad); border-radius:8px; background:#fff3f2;}
+  .refresh{
+    display:inline-block; margin-bottom:16px; font-size:13px; color:var(--amber-deep);
+    cursor:pointer; border:1px solid var(--amber); border-radius:16px; padding:5px 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>We Talk — Результаты студентов</h1>
+  <p>Все ответы из HTML-уроков, по студенткам и по урокам</p>
+</header>
+
+<div class="wrap">
+  <div class="crumbs" id="crumbs"></div>
+  <div id="content"><div class="loading">Загружаю…</div></div>
+</div>
+
+<script>
+// Must match sanitizePathPart_() in results-logger-apps-script.gs exactly,
+// so the dashboard looks up the same file the script wrote.
+function sanitizePathPart(s){
+  s = String(s || '').trim()
+    .replace(/[\\\/:*?"<>|]/g, '_')
+    .replace(/\s+/g, ' ')
+    .slice(0, 100);
+  return s || 'Без имени';
+}
+
+function cacheBust(url){
+  return url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+}
+
+async function fetchJson(path){
+  const res = await fetch(cacheBust(path), {cache:'no-store'});
+  if(!res.ok){
+    if(res.status === 404) return null;
+    throw new Error('Не удалось загрузить ' + path + ' (' + res.status + ')');
+  }
+  return res.json();
+}
+
+const content = document.getElementById('content');
+const crumbsEl = document.getElementById('crumbs');
+
+function setCrumbs(parts){
+  crumbsEl.innerHTML = parts.map((p, i) => {
+    if(i === parts.length - 1) return '<b>' + p.label + '</b>';
+    return '<a onclick="' + p.onclick + '">' + p.label + '</a> &nbsp;/&nbsp; ';
+  }).join('');
+}
+
+async function showStudents(){
+  setCrumbs([{label:'Все студентки'}]);
+  content.innerHTML = '<div class="loading">Загружаю…</div>';
+  try{
+    const index = await fetchJson('results/index.json');
+    const names = index ? Object.keys(index).sort((a,b)=>a.localeCompare(b,'ru')) : [];
+    if(!names.length){
+      content.innerHTML = '<div class="empty">Пока ни одна студентка не прошла ни одного урока.</div>';
+      return;
+    }
+    content.innerHTML =
+      '<div class="refresh" onclick="showStudents()">↻ обновить</div>' +
+      '<div class="grid">' +
+      names.map(n => {
+        const count = (index[n] || []).length;
+        return '<div class="tile" onclick="showLessons(' + JSON.stringify(n) + ')">' +
+          '<div class="icon">📁</div>' +
+          '<div class="name">' + escapeHtml(n) + '</div>' +
+          '<div class="meta">' + count + ' ' + pluralLessons(count) + '</div>' +
+        '</div>';
+      }).join('') +
+      '</div>';
+  }catch(err){
+    content.innerHTML = '<div class="err">' + escapeHtml(err.message) + '</div>';
+  }
+}
+
+async function showLessons(studentName){
+  setCrumbs([
+    {label:'Все студентки', onclick:'showStudents()'},
+    {label: studentName}
+  ]);
+  content.innerHTML = '<div class="loading">Загружаю…</div>';
+  try{
+    const index = await fetchJson('results/index.json');
+    const lessons = (index && index[studentName]) || [];
+    if(!lessons.length){
+      content.innerHTML = '<div class="empty">Пока нет уроков.</div>';
+      return;
+    }
+    content.innerHTML =
+      '<div class="grid">' +
+      lessons.map(l => {
+        return '<div class="tile" onclick="showAnswers(' + JSON.stringify(studentName) + ',' + JSON.stringify(l) + ')">' +
+          '<div class="icon">📄</div>' +
+          '<div class="name" style="font-size:14px;">' + escapeHtml(l) + '</div>' +
+        '</div>';
+      }).join('') +
+      '</div>';
+  }catch(err){
+    content.innerHTML = '<div class="err">' + escapeHtml(err.message) + '</div>';
+  }
+}
+
+async function showAnswers(studentName, lessonName){
+  setCrumbs([
+    {label:'Все студентки', onclick:'showStudents()'},
+    {label: studentName, onclick: 'showLessons(' + JSON.stringify(studentName) + ')'},
+    {label: lessonName}
+  ]);
+  content.innerHTML = '<div class="loading">Загружаю…</div>';
+  try{
+    const path = 'results/' + encodeURIComponent(sanitizePathPart(studentName)) + '/' + encodeURIComponent(sanitizePathPart(lessonName)) + '.json';
+    const rows = await fetchJson(path);
+    if(!rows || !rows.length){
+      content.innerHTML = '<div class="empty">Пока нет ответов по этому уроку.</div>';
+      return;
+    }
+    content.innerHTML =
+      '<table><thead><tr>' +
+        '<th>Время</th><th>Упражнение</th><th>Вопрос</th><th>Ответила</th><th>Верный ответ</th><th>Результат</th>' +
+      '</tr></thead><tbody>' +
+      rows.slice().reverse().map(r => {
+        const resCls = r.correct === 'верно' ? 'ok' : (r.correct === 'неверно' ? 'no' : '');
+        return '<tr>' +
+          '<td>' + escapeHtml(r.time || '') + '</td>' +
+          '<td>' + escapeHtml(r.kind || '') + '</td>' +
+          '<td>' + escapeHtml(r.phrase || '') + '</td>' +
+          '<td>' + escapeHtml(r.chosen || '') + '</td>' +
+          '<td>' + escapeHtml(r.answer || '') + '</td>' +
+          '<td class="' + resCls + '">' + escapeHtml(r.correct || '—') + '</td>' +
+        '</tr>';
+      }).join('') +
+      '</tbody></table>';
+  }catch(err){
+    content.innerHTML = '<div class="err">' + escapeHtml(err.message) + '</div>';
+  }
+}
+
+function pluralLessons(n){
+  const mod10 = n % 10, mod100 = n % 100;
+  if(mod10 === 1 && mod100 !== 11) return 'урок';
+  if([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return 'урока';
+  return 'уроков';
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+showStudents();
+</script>
+
+</body>
+</html>
