@@ -99,8 +99,9 @@ const crumbsEl = document.getElementById('crumbs');
 
 function setCrumbs(parts){
   crumbsEl.innerHTML = parts.map((p, i) => {
-    if(i === parts.length - 1) return '<b>' + p.label + '</b>';
-    return '<a onclick="' + p.onclick + '">' + p.label + '</a> &nbsp;/&nbsp; ';
+    if(i === parts.length - 1) return '<b>' + escapeHtml(p.label) + '</b>';
+    const studentAttr = p.nav === 'student' ? ' data-student="' + escapeHtml(p.label) + '"' : '';
+    return '<a data-nav="' + escapeHtml(p.nav) + '"' + studentAttr + '>' + escapeHtml(p.label) + '</a> &nbsp;/&nbsp; ';
   }).join('');
 }
 
@@ -115,11 +116,11 @@ async function showStudents(){
       return;
     }
     content.innerHTML =
-      '<div class="refresh" onclick="showStudents()">↻ обновить</div>' +
+      '<div class="refresh" data-nav="students">↻ обновить</div>' +
       '<div class="grid">' +
       names.map(n => {
         const count = (index[n] || []).length;
-        return '<div class="tile" onclick="showLessons(' + JSON.stringify(n) + ')">' +
+        return '<div class="tile" data-nav="student" data-student="' + escapeHtml(n) + '">' +
           '<div class="icon">📁</div>' +
           '<div class="name">' + escapeHtml(n) + '</div>' +
           '<div class="meta">' + count + ' ' + pluralLessons(count) + '</div>' +
@@ -133,7 +134,7 @@ async function showStudents(){
 
 async function showLessons(studentName){
   setCrumbs([
-    {label:'Все студентки', onclick:'showStudents()'},
+    {label:'Все студентки', nav:'students'},
     {label: studentName}
   ]);
   content.innerHTML = '<div class="loading">Загружаю…</div>';
@@ -147,7 +148,7 @@ async function showLessons(studentName){
     content.innerHTML =
       '<div class="grid">' +
       lessons.map(l => {
-        return '<div class="tile" onclick="showAnswers(' + JSON.stringify(studentName) + ',' + JSON.stringify(l) + ')">' +
+        return '<div class="tile" data-nav="lesson" data-student="' + escapeHtml(studentName) + '" data-lesson="' + escapeHtml(l) + '">' +
           '<div class="icon">📄</div>' +
           '<div class="name" style="font-size:14px;">' + escapeHtml(l) + '</div>' +
         '</div>';
@@ -160,8 +161,8 @@ async function showLessons(studentName){
 
 async function showAnswers(studentName, lessonName){
   setCrumbs([
-    {label:'Все студентки', onclick:'showStudents()'},
-    {label: studentName, onclick: 'showLessons(' + JSON.stringify(studentName) + ')'},
+    {label:'Все студентки', nav:'students'},
+    {label: studentName, nav: 'student'},
     {label: lessonName}
   ]);
   content.innerHTML = '<div class="loading">Загружаю…</div>';
@@ -203,6 +204,17 @@ function pluralLessons(n){
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+function handleNavClick(e){
+  const el = e.target.closest('[data-nav]');
+  if(!el) return;
+  const nav = el.getAttribute('data-nav');
+  if(nav === 'students') showStudents();
+  else if(nav === 'student') showLessons(el.getAttribute('data-student'));
+  else if(nav === 'lesson') showAnswers(el.getAttribute('data-student'), el.getAttribute('data-lesson'));
+}
+content.addEventListener('click', handleNavClick);
+crumbsEl.addEventListener('click', handleNavClick);
 
 showStudents();
 </script>
