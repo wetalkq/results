@@ -5,64 +5,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>We Talk — Результаты студентов</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root{
-    --dusk-deep:#262a46;
-    --dusk-soft:#3a3f66;
-    --cream:#faf6ec;
-    --card:#fffdf8;
-    --amber:#cf9d53;
-    --amber-deep:#b07f31;
-    --ink:#2b2b2b;
-    --ink-dim:#8a8378;
-    --border:#ded2bd;
-    --good:#3f7a4e;
-    --bad:#b5433a;
+    --forest-deep:#243226;
+    --forest-soft:#3a4f3c;
+    --cream:#f4eedd;
+    --card:#faf6e9;
+    --gold:#c6a562;
+    --gold-deep:#9c7d3f;
+    --ink:#2b2a21;
+    --ink-dim:#8c8468;
+    --border:#d9c89b;
+    --good:#3f6b45;
+    --bad:#8a3a2e;
   }
   *{box-sizing:border-box;}
   body{
-    margin:0; font-family:'Times New Roman', Times, serif;
+    margin:0; font-family:'Playfair Display', Georgia, serif;
     background:var(--cream); color:var(--ink);
   }
+  .script{font-family:'Great Vibes', cursive;}
+  .typewriter{font-family:'Special Elite', 'Courier New', monospace;}
+
   header{
-    background:linear-gradient(160deg, var(--dusk-deep), var(--dusk-soft));
-    color:#f3ead9; padding:28px 20px; text-align:center;
+    position:relative; overflow:hidden; text-align:center;
+    padding:56px 20px 46px; color:#f3ead9;
+    background:
+      linear-gradient(170deg, rgba(36,50,38,0.86), rgba(36,50,38,0.72)),
+      url('assets/header-lake.jpg');
+    background-size:cover; background-position:center 60%;
   }
-  header h1{margin:0 0 6px; font-size:26px; letter-spacing:0.5px;}
-  header p{margin:0; opacity:0.75; font-size:14px;}
-  .wrap{max-width:760px; margin:0 auto; padding:20px 16px 60px;}
-  .crumbs{font-size:14px; color:var(--ink-dim); margin-bottom:16px;}
-  .crumbs a{color:var(--amber-deep); text-decoration:none; cursor:pointer;}
+  header h1{
+    margin:0 0 10px; font-size:46px; font-weight:400; letter-spacing:0.5px;
+    color:#f7ecc9; text-shadow:0 2px 10px rgba(0,0,0,0.35);
+  }
+  header p.subtitle{
+    margin:0; font-size:11.5px; letter-spacing:2px; text-transform:uppercase;
+    opacity:0.85;
+  }
+  .corner{
+    position:absolute; width:64px; height:64px; opacity:0.9;
+    background-repeat:no-repeat; background-size:contain;
+    background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23c6a562' stroke-width='2'%3E%3Cpath d='M4 4 C 4 40, 40 4, 70 4'/%3E%3Cpath d='M4 4 C 40 4, 4 40, 4 70'/%3E%3Ccircle cx='4' cy='4' r='3' fill='%23c6a562'/%3E%3Ccircle cx='30' cy='10' r='2' fill='%23c6a562'/%3E%3Ccircle cx='10' cy='30' r='2' fill='%23c6a562'/%3E%3Cpath d='M14 14 C 14 30, 30 14, 46 14' stroke-width='1.3'/%3E%3Cpath d='M14 14 C 30 14, 14 30, 14 46' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .corner-tl{top:10px; left:10px;}
+  .corner-tr{top:10px; right:10px; transform:scaleX(-1);}
+  .corner-bl{bottom:10px; left:10px; transform:scaleY(-1);}
+  .corner-br{bottom:10px; right:10px; transform:scale(-1,-1);}
+
+  .wrap{max-width:780px; margin:0 auto; padding:26px 18px 60px;}
+  .crumbs{font-size:13px; letter-spacing:0.5px; color:var(--ink-dim); margin-bottom:20px;}
+  .crumbs a{color:var(--gold-deep); text-decoration:none; cursor:pointer;}
   .crumbs a:hover{text-decoration:underline;}
-  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px;}
+  .crumbs b{font-family:'Playfair Display', serif; font-style:italic;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:16px;}
   .tile{
-    background:var(--card); border:1px solid var(--border); border-radius:12px;
-    padding:18px 14px; text-align:center; cursor:pointer; transition:transform .15s, box-shadow .15s;
+    position:relative; background:var(--card); border:1px solid var(--border); border-radius:4px;
+    padding:22px 14px 18px; text-align:center; cursor:pointer;
+    transition:transform .15s, box-shadow .15s;
+    box-shadow:0 1px 3px rgba(36,50,38,0.08);
   }
-  .tile:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(38,42,70,0.1);}
-  .tile .icon{font-size:30px; margin-bottom:8px;}
-  .tile .name{font-size:16px; font-weight:bold;}
-  .tile .meta{font-size:12px; color:var(--ink-dim); margin-top:4px;}
-  .empty{color:var(--ink-dim); font-style:italic; padding:30px 0; text-align:center;}
-  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;}
-  th, td{padding:9px 10px; border-bottom:1px solid var(--border); font-size:13.5px; text-align:left; vertical-align:top;}
-  th{background:#f3ead9; color:var(--dusk-deep); font-size:12.5px; text-transform:uppercase; letter-spacing:0.4px;}
+  .tile:hover{transform:translateY(-3px); box-shadow:0 10px 20px rgba(36,50,38,0.14);}
+  .tile::before, .tile::after{
+    content:''; position:absolute; width:22px; height:22px;
+    background-repeat:no-repeat; background-size:contain; opacity:0.8;
+    background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%239c7d3f' stroke-width='4'%3E%3Cpath d='M6 6 C 6 46, 46 6, 86 6'/%3E%3Ccircle cx='6' cy='6' r='5' fill='%239c7d3f'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .tile::before{top:6px; left:6px;}
+  .tile::after{bottom:6px; right:6px; transform:scale(-1,-1);}
+  .tile .icon{font-size:26px; margin-bottom:8px;}
+  .tile .name{font-family:'Great Vibes', cursive; font-size:24px; line-height:1.15; color:var(--forest-deep);}
+  .tile .meta{font-family:'Special Elite', monospace; font-size:10.5px; letter-spacing:1px; color:var(--ink-dim); margin-top:6px; text-transform:uppercase;}
+
+  .empty{color:var(--ink-dim); font-style:italic; padding:36px 0; text-align:center; font-size:17px;}
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:4px; overflow:hidden;}
+  th, td{padding:10px 11px; border-bottom:1px solid var(--border); font-size:13.5px; text-align:left; vertical-align:top;}
+  th{
+    background:var(--forest-deep); color:#f3ead9; font-family:'Special Elite', monospace;
+    font-size:10.5px; text-transform:uppercase; letter-spacing:1px; font-weight:normal;
+  }
   tr:last-child td{border-bottom:none;}
   .ok{color:var(--good); font-weight:bold;}
   .no{color:var(--bad); font-weight:bold;}
-  .loading{color:var(--ink-dim); padding:30px 0; text-align:center; font-style:italic;}
-  .err{color:var(--bad); padding:14px; border:1px solid var(--bad); border-radius:8px; background:#fff3f2;}
+  .loading{color:var(--ink-dim); padding:36px 0; text-align:center; font-style:italic; font-size:16px;}
+  .err{color:var(--bad); padding:14px; border:1px solid var(--bad); border-radius:6px; background:#fbf1ef;}
   .refresh{
-    display:inline-block; margin-bottom:16px; font-size:13px; color:var(--amber-deep);
-    cursor:pointer; border:1px solid var(--amber); border-radius:16px; padding:5px 12px;
+    display:inline-block; margin-bottom:18px; font-family:'Special Elite', monospace;
+    font-size:11.5px; letter-spacing:1px; text-transform:uppercase; color:var(--gold-deep);
+    cursor:pointer; border:1px solid var(--gold); border-radius:16px; padding:6px 14px;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>We Talk — Результаты студентов</h1>
-  <p>Все ответы из HTML-уроков, по студенткам и по урокам</p>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+  <h1 class="script">We Talk</h1>
+  <p class="subtitle typewriter">Результаты студентов — по именам и по урокам</p>
 </header>
 
 <div class="wrap">
@@ -150,7 +196,7 @@ async function showLessons(studentName){
       lessons.map(l => {
         return '<div class="tile" data-nav="lesson" data-student="' + escapeHtml(studentName) + '" data-lesson="' + escapeHtml(l) + '">' +
           '<div class="icon">📄</div>' +
-          '<div class="name" style="font-size:14px;">' + escapeHtml(l) + '</div>' +
+          '<div class="name" style="font-size:19px;">' + escapeHtml(l) + '</div>' +
         '</div>';
       }).join('') +
       '</div>';
