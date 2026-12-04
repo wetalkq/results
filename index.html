@@ -78,7 +78,8 @@
   .tile::before{top:6px; left:6px;}
   .tile::after{bottom:6px; right:6px; transform:scale(-1,-1);}
   .tile .icon{font-size:26px; margin-bottom:8px;}
-  .tile .name{font-family:'Great Vibes', cursive; font-size:24px; line-height:1.15; color:var(--forest-deep);}
+  .tile .icon img{height:46px; width:auto; display:block; margin:0 auto;}
+  .tile .name{font-family:'Playfair Display', Georgia, serif; font-style:italic; font-size:21px; line-height:1.25; color:var(--forest-deep);}
   .tile .meta{font-family:'Special Elite', monospace; font-size:10.5px; letter-spacing:1px; color:var(--ink-dim); margin-top:6px; text-transform:uppercase;}
 
   .empty{color:var(--ink-dim); font-style:italic; padding:36px 0; text-align:center; font-size:17px;}
@@ -167,7 +168,7 @@ async function showStudents(){
       names.map(n => {
         const count = (index[n] || []).length;
         return '<div class="tile" data-nav="student" data-student="' + escapeHtml(n) + '">' +
-          '<div class="icon">📁</div>' +
+          '<div class="icon"><img src="assets/folder-icon.png" alt=""></div>' +
           '<div class="name">' + escapeHtml(n) + '</div>' +
           '<div class="meta">' + count + ' ' + pluralLessons(count) + '</div>' +
         '</div>';
