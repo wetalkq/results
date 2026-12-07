@@ -108,5 +108,16 @@
     "answer": "ran a red light",
     "correct": "верно",
     "page": "/gut-feeling.html"
+  },
+  {
+    "time": "07.12.2026 21:35:13",
+    "lesson": "Gut Feeling | We Talk",
+    "name": "Test",
+    "kind": "Vocabulary gap-fill — Gut Feeling",
+    "phrase": "trust your gut",
+    "chosen": "ignore your surroundings",
+    "answer": "trust your gut",
+    "correct": "неверно",
+    "page": "/gut-feeling.html"
   }
 ]
