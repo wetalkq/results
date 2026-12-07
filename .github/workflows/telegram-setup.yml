@@ -8,68 +8,74 @@ permissions: {}
 jobs:
   setup:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
+
     steps:
-      - name: Check Telegram Connection
+      - name: Connect Telegram
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           python3 - <<'PY'
           import os
-          import re
           import json
+          import time
           import urllib.request
           import urllib.error
 
-          token = os.environ.get("BOT_TOKEN", "").strip()
-
-          if not token:
-              raise SystemExit("ERROR: Bot token is missing.")
-
-          if not re.fullmatch(r"\d+:[A-Za-z0-9_-]+", token):
-              raise SystemExit("ERROR: Invalid token format.")
+          token = os.environ["BOT_TOKEN"].strip()
 
           def api(method, data=None):
-              url = f"https://api.telegram.org/bot{token}/{method}"
               req = urllib.request.Request(
-                  url,
+                  f"https://api.telegram.org/bot{token}/{method}",
                   data=json.dumps(data or {}).encode(),
                   headers={"Content-Type": "application/json"}
               )
               try:
-                  with urllib.request.urlopen(req, timeout=30) as response:
-                      result = json.load(response)
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      result = json.load(r)
                   if not result.get("ok"):
-                      raise SystemExit(f"ERROR: {method} failed.")
+                      raise SystemExit(f"API error: {method}")
                   return result["result"]
               except urllib.error.HTTPError as e:
-                  raise SystemExit(f"ERROR: {method} - HTTP {e.code}")
+                  raise SystemExit(f"{method}: HTTP {e.code}")
               except Exception:
-                  raise SystemExit(f"ERROR: {method} - Connection failed.")
+                  raise SystemExit(f"Connection error: {method}")
 
           bot = api("getMe")
 
-          if bot.get("username", "").lower() != "wetalkresultsbot":
-              raise SystemExit("ERROR: Token belongs to a different bot.")
+          if bot["username"].lower() != "wetalkresultsbot":
+              raise SystemExit("Incorrect bot.")
 
-          print("SUCCESS: Correct bot connected.")
+          print("SUCCESS: Correct bot connected.", flush=True)
 
-          updates = api("getUpdates", {"timeout": 0})
+          offset = 0
+          deadline = time.monotonic() + 120
 
-          chats = {
-              u["message"]["chat"]["id"]
-              for u in updates
-              if u.get("message", {}).get("text") == "/myid"
-              and u["message"]["chat"]["type"] == "private"
-          }
-
-          if not chats:
-              raise SystemExit("ERROR: Send /myid to your bot.")
-
-          for chat_id in chats:
-              api("sendMessage", {
-                  "chat_id": chat_id,
-                  "text": f"We Talk\nYour Chat ID: {chat_id}"
+          while time.monotonic() < deadline:
+              updates = api("getUpdates", {
+                  "offset": offset,
+                  "timeout": 10,
+                  "allowed_updates": ["message"]
               })
 
-          print("SUCCESS: Telegram message sent.")
+              print(f"Updates received: {len(updates)}", flush=True)
+
+              for update in updates:
+                  offset = update["update_id"] + 1
+                  message = update.get("message", {})
+                  chat = message.get("chat", {})
+                  text = message.get("text", "").strip().lower()
+
+                  if chat.get("type") == "private" and text == "we talk":
+                      api("sendMessage", {
+                          "chat_id": chat["id"],
+                          "text": f"We Talk Notifications\nYour Chat ID: {chat['id']}"
+                      })
+
+                      print("SUCCESS: Message sent.", flush=True)
+                      raise SystemExit(0)
+
+              time.sleep(1)
+
+          raise SystemExit("No matching Telegram message received.")
           PY
