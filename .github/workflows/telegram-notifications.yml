@@ -1,0 +1,175 @@
+name: We Talk Notifications
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'results/*/*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Group student answers
+        if: github.event_name == 'push'
+        run: sleep 180
+
+      - name: Read results
+        if: github.event_name == 'push'
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Send Telegram notification
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import subprocess
+          import urllib.request
+          import urllib.error
+          from datetime import datetime
+          from pathlib import PurePosixPath
+
+          token = os.environ["BOT_TOKEN"].strip()
+          chat = os.environ["CHAT_ID"].strip()
+
+          if not token or not chat:
+              raise SystemExit("Missing Telegram secrets.")
+
+          def send(text):
+              request = urllib.request.Request(
+                  f"https://api.telegram.org/bot{token}/sendMessage",
+                  data=json.dumps({
+                      "chat_id": chat,
+                      "text": text[:4000]
+                  }).encode(),
+                  headers={"Content-Type": "application/json"}
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as r:
+                      if not json.load(r).get("ok"):
+                          raise SystemExit("Telegram API error.")
+              except urllib.error.HTTPError as e:
+                  raise SystemExit(f"Telegram HTTP {e.code}")
+              except Exception:
+                  raise SystemExit("Telegram connection failed.")
+              print("Notification sent.", flush=True)
+
+          if os.environ["EVENT"] == "workflow_dispatch":
+              send(
+                  "WE TALK NOTIFICATIONS\n\n"
+                  "Connection successful!\n"
+                  "Your notification system is connected."
+              )
+              raise SystemExit(0)
+
+          def git(*args):
+              return subprocess.check_output(
+                  ["git", *args],
+                  stderr=subprocess.DEVNULL
+              ).decode("utf-8")
+
+          before = os.environ["BEFORE"]
+          after = os.environ["AFTER"]
+
+          files = git(
+              "diff", "--name-only", "-z",
+              "--diff-filter=AM", before, after,
+              "--", "results/"
+          ).split("\0")
+
+          def date(row):
+              return datetime.strptime(
+                  row["time"], "%d.%m.%Y %H:%M:%S"
+              )
+
+          for path in files:
+              parts = PurePosixPath(path).parts
+
+              if len(parts) != 3 or not path.endswith(".json"):
+                  continue
+
+              latest = git(
+                  "log", "-1", "--format=%H", "HEAD", "--", path
+              ).strip()
+
+              event_commit = git(
+                  "log", "-1", "--format=%H", after, "--", path
+              ).strip()
+
+              if latest != event_commit:
+                  continue
+
+              try:
+                  rows = json.loads(git("show", f"HEAD:{path}"))
+              except (ValueError, subprocess.CalledProcessError):
+                  continue
+
+              if not isinstance(rows, list) or not rows:
+                  continue
+
+              try:
+                  rows = sorted(rows, key=date)
+              except (ValueError, KeyError, TypeError):
+                  continue
+
+              session = [rows[-1]]
+
+              for row in reversed(rows[:-1]):
+                  gap = (date(session[0]) - date(row)).total_seconds()
+
+                  if gap > 180:
+                      break
+
+                  session.insert(0, row)
+
+              correct = sum(
+                  str(r.get("correct", "")).lower().strip()
+                  in ("верно", "true", "correct")
+                  for r in session
+              )
+
+              incorrect = sum(
+                  str(r.get("correct", "")).lower().strip()
+                  in ("неверно", "не верно", "false", "incorrect", "ошибка")
+                  for r in session
+              )
+
+              total = len(session)
+              unknown = total - correct - incorrect
+              accuracy = (
+                  f"{correct / total * 100:.0f}%"
+                  if unknown == 0 else "N/A"
+              )
+
+              last = session[-1]
+
+              send(
+                  "WE TALK — NEW RESULTS\n\n"
+                  f"Student: {last.get('name', parts[1])}\n"
+                  f"Lesson: {last.get('lesson', parts[2])}\n"
+                  f"Date: {last.get('time', '')}\n\n"
+                  f"Answers: {total}\n"
+                  f"Correct: {correct}\n"
+                  f"Incorrect: {incorrect}\n"
+                  f"Unclassified: {unknown}\n"
+                  f"Accuracy: {accuracy}\n\n"
+                  "https://wetalkq.github.io/results/"
+              )
+          PY
