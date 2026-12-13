@@ -86,5 +86,16 @@
     "answer": "a bun",
     "correct": "неверно",
     "page": "/fake-beauty.html"
+  },
+  {
+    "time": "14.12.2026 00:26:26",
+    "lesson": "Fake Beauty | We Talk",
+    "name": "Stefania",
+    "kind": "Text gap-fill — Fake Beauty",
+    "phrase": "put on",
+    "chosen": "put on",
+    "answer": "put on",
+    "correct": "верно",
+    "page": "/fake-beauty.html"
   }
 ]
