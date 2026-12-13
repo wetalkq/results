@@ -163,5 +163,16 @@
     "answer": "lip balm",
     "correct": "верно",
     "page": "/fake-beauty.html"
+  },
+  {
+    "time": "14.12.2026 00:26:37",
+    "lesson": "Fake Beauty | We Talk",
+    "name": "Stefania",
+    "kind": "Text gap-fill — Fake Beauty",
+    "phrase": "makeup sponge",
+    "chosen": "sponges",
+    "answer": "makeup sponge",
+    "correct": "неверно",
+    "page": "/fake-beauty.html"
   }
 ]
