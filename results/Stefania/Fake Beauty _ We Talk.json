@@ -196,5 +196,16 @@
     "answer": "blend",
     "correct": "верно",
     "page": "/fake-beauty.html"
+  },
+  {
+    "time": "14.12.2026 00:26:41",
+    "lesson": "Fake Beauty | We Talk",
+    "name": "Stefania",
+    "kind": "Text gap-fill — Fake Beauty",
+    "phrase": "foundation",
+    "chosen": "foundation",
+    "answer": "foundation",
+    "correct": "верно",
+    "page": "/fake-beauty.html"
   }
 ]
