@@ -119,5 +119,16 @@
     "answer": "eyeshadow",
     "correct": "неверно",
     "page": "/fake-beauty.html"
+  },
+  {
+    "time": "14.12.2026 00:26:31",
+    "lesson": "Fake Beauty | We Talk",
+    "name": "Stefania",
+    "kind": "Text gap-fill — Fake Beauty",
+    "phrase": "eyeliner",
+    "chosen": "eyes liner",
+    "answer": "eyeliner",
+    "correct": "неверно",
+    "page": "/fake-beauty.html"
   }
 ]
