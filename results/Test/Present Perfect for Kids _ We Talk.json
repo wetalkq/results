@@ -207,5 +207,16 @@
     "answer": "George found his toy last Saturday.",
     "correct": "верно",
     "page": "/present-perfect-for-kids"
+  },
+  {
+    "time": "18.12.2026 16:37:54",
+    "lesson": "Present Perfect for Kids | We Talk",
+    "name": "Test",
+    "kind": "Present Perfect — Present Perfect или Past Simple?",
+    "phrase": "Вчера Пеппа нарисовала цветок. Мы знаем, когда именно.",
+    "chosen": "Peppa drew a flower yesterday.",
+    "answer": "Peppa drew a flower yesterday.",
+    "correct": "верно",
+    "page": "/present-perfect-for-kids"
   }
 ]
