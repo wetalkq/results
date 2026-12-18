@@ -174,5 +174,16 @@
     "answer": "Have you finished your homework yet?",
     "correct": "верно",
     "page": "/present-perfect-for-kids"
+  },
+  {
+    "time": "18.12.2026 16:37:49",
+    "lesson": "Present Perfect for Kids | We Talk",
+    "name": "Test",
+    "kind": "Present Perfect — Present Perfect или Past Simple?",
+    "phrase": "Ты спрашиваешь, случалось ли ей когда-нибудь летать на самолёте.",
+    "chosen": "Have you ever flown on a plane?",
+    "answer": "Have you ever flown on a plane?",
+    "correct": "верно",
+    "page": "/present-perfect-for-kids"
   }
 ]
