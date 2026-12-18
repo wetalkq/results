@@ -152,5 +152,16 @@
     "answer": "exponential growth",
     "correct": "неверно",
     "page": "/fermi-paradox-b2c1-review"
+  },
+  {
+    "time": "19.12.2026 00:10:08",
+    "lesson": "The Fermi Paradox — Vocabulary Review",
+    "name": "Test123",
+    "kind": "Text gap-fill — Fermi paradox",
+    "phrase": "Gap 12",
+    "chosen": "irreconcilable",
+    "answer": "irreconcilable",
+    "correct": "верно",
+    "page": "/fermi-paradox-b2c1-review"
   }
 ]
