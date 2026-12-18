@@ -119,5 +119,16 @@
     "answer": "the Great Filter",
     "correct": "неверно",
     "page": "/fermi-paradox-b2c1-review"
+  },
+  {
+    "time": "19.12.2026 00:10:02",
+    "lesson": "The Fermi Paradox — Vocabulary Review",
+    "name": "Test123",
+    "kind": "Text gap-fill — Fermi paradox",
+    "phrase": "Gap 2",
+    "chosen": "dogmatically",
+    "answer": "self-replicating",
+    "correct": "неверно",
+    "page": "/fermi-paradox-b2c1-review"
   }
 ]
