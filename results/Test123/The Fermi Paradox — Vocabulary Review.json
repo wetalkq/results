@@ -86,5 +86,16 @@
     "answer": "burn out",
     "correct": "верно",
     "page": "/fermi-paradox-b2c1-review"
+  },
+  {
+    "time": "19.12.2026 00:09:57",
+    "lesson": "The Fermi Paradox — Vocabulary Review",
+    "name": "Test123",
+    "kind": "Text gap-fill — Fermi paradox",
+    "phrase": "Gap 15",
+    "chosen": "propagate",
+    "answer": "vigilant",
+    "correct": "неверно",
+    "page": "/fermi-paradox-b2c1-review"
   }
 ]
