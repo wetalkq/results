@@ -163,5 +163,16 @@
     "answer": "never",
     "correct": "верно",
     "page": "/present-perfect-for-kids"
+  },
+  {
+    "time": "18.12.2026 16:37:47",
+    "lesson": "Present Perfect for Kids | We Talk",
+    "name": "Test",
+    "kind": "Present Perfect — Present Perfect или Past Simple?",
+    "phrase": "Ты хочешь поиграть, но спрашиваешь, готово ли домашнее задание к этому моменту.",
+    "chosen": "Have you finished your homework yet?",
+    "answer": "Have you finished your homework yet?",
+    "correct": "верно",
+    "page": "/present-perfect-for-kids"
   }
 ]
