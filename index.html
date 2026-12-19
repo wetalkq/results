@@ -110,8 +110,8 @@ body{background:#fff;color:#343330;font-family:Arial,sans-serif}header{backgroun
 </header>
 
 <div class="wrap">
-  <div class="crumbs" id="crumbs"></div>
-  <div id="content"><div class="loading">Загружаю…</div></div>
+  <div class="crumbs" id="crumbs">Students</div>
+  <div id="content"><div class="grid"><div class="tile" data-nav="student" data-student="Stefania"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Stefania</div></div><div class="tile" data-nav="student" data-student="Linda"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Linda</div></div><div class="tile" data-nav="student" data-student="Fatima"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Fatima</div></div><div class="tile" data-nav="student" data-student="Diana"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Diana</div></div><div class="tile" data-nav="student" data-student="Dara"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Dara</div></div><div class="tile" data-nav="student" data-student="Marem"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Marem</div></div><div class="tile" data-nav="student" data-student="Muhammad"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Muhammad</div></div><div class="tile" data-nav="student" data-student="Saida"><div class="icon"><img src="assets/IMG_7806.jpeg" alt="" loading="lazy"></div><div class="name">Saida</div></div></div></div>
 </div>
 
 <script>
@@ -150,13 +150,12 @@ function setCrumbs(parts){
 }
 
 const defaults=['Stefania','Linda','Fatima','Diana','Dara','Marem','Muhammad','Saida'];
-let prefs;try{prefs=JSON.parse(localStorage.getItem('wetalk-folder-prefs')||'null')}catch(e){}prefs=prefs||{order:defaults.slice(),pins:[],hidden:[]};
+let prefs;try{prefs=JSON.parse(localStorage.getItem('wetalk-folder-prefs')||'null')}catch(e){}prefs=prefs&&Array.isArray(prefs.order)&&Array.isArray(prefs.pins)&&Array.isArray(prefs.hidden)?prefs:{order:defaults.slice(),pins:[],hidden:[]};
 function savePrefs(){try{localStorage.setItem('wetalk-folder-prefs',JSON.stringify(prefs))}catch(e){}showStudents()}
 function manage(n,a){if(a==='pin'){prefs.pins=prefs.pins.includes(n)?prefs.pins.filter(x=>x!==n):[...prefs.pins,n]}else if(a==='hide'){if(!confirm('Скрыть папку '+n+'? Данные сохранятся.'))return;prefs.hidden.push(n)}else{let i=prefs.order.indexOf(n),j=i+(a==='left'?-1:1);if(j>=0&&j<prefs.order.length)[prefs.order[i],prefs.order[j]]=[prefs.order[j],prefs.order[i]]}savePrefs()}
 const initialCounts={"Stefania":2,"Linda":1,"Fatima":0,"Diana":0,"Dara":0,"Marem":2,"Muhammad":0,"Saida":0}; let latestIndex=null; let viewVersion=0;
 async function showStudents(){ const version=++viewVersion;
   setCrumbs([{label:'Students'}]);
-  content.innerHTML = '<div class="loading">Загружаю…</div>';
   try{
     const index = latestIndex;
     const names = prefs.order.filter(n=>!prefs.hidden.includes(n)).sort((a,b)=>Number(prefs.pins.includes(b))-Number(prefs.pins.includes(a)));
