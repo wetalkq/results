@@ -99,7 +99,7 @@
     font-size:11.5px; letter-spacing:1px; text-transform:uppercase; color:var(--gold-deep);
     cursor:pointer; border:1px solid var(--gold); border-radius:16px; padding:6px 14px;
   }
-body{background:#fff;color:#343330;font-family:Arial,sans-serif}header{background:linear-gradient(90deg,#f3eee8dd,#f3eee8aa),url('assets/header-lake.jpg') center/cover;color:#39352e;padding:40px 20px}header h1{color:#39352e;text-shadow:none;font-family:Georgia,serif;font-size:38px}.corner{display:none}.wrap{max-width:1000px;padding:32px 24px}.grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.tile{background:#fff;border:1px solid #e8e5e1;border-radius:8px;box-shadow:none;padding:22px;text-align:left;width:100%}.tile:before,.tile:after{display:none}.tile .name{font-family:Georgia,serif;font-style:normal;color:#343330}.tile .icon img{margin:0;height:36px}.tile .meta,.refresh{font-family:Arial,sans-serif;letter-spacing:0;text-transform:none;color:#777}.pink{background:#f9edf1}.blue,.mapblock{background:#edf4f8}.mapblock{padding:20px;border:1px solid #dce7ee;border-radius:8px;margin:12px 0}.crumbs a{color:#67645e}table{background:#fff;border-color:#e8e5e1;display:block;overflow-x:auto}th{background:#f5e8ed;color:#51454b;font-family:Arial,sans-serif;letter-spacing:0}td,th{border-color:#eee}.ok,.no{font-weight:normal}.ok{color:#386c49}.no{color:#9a4652}</style>
+body{background:#fff;color:#343330;font-family:Arial,sans-serif}header{background:linear-gradient(90deg,#f3eee8dd,#f3eee8aa),url('assets/header-lake.jpg') center/cover;color:#39352e;padding:40px 20px}header h1{color:#39352e;text-shadow:none;font-family:Georgia,serif;font-size:38px}.corner{display:none}.wrap{max-width:1000px;padding:32px 24px}.grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.tile{background:#fff;border:1px solid #e8e5e1;border-radius:8px;box-shadow:none;padding:22px;text-align:left;width:100%}.tile:before,.tile:after{display:none}.tile .name{font-family:Georgia,serif;font-style:normal;color:#343330}.tile .icon img{margin:0;height:36px}.tile .meta,.refresh{font-family:Arial,sans-serif;letter-spacing:0;text-transform:none;color:#777}.pink{background:#f9edf1}.blue,.mapblock{background:#edf4f8}.mapblock{padding:20px;border:1px solid #dce7ee;border-radius:8px;margin:12px 0}.crumbs a{color:#67645e}table{background:#fff;border-color:#e8e5e1;display:block;overflow-x:auto}th{background:#f5e8ed;color:#51454b;font-family:Arial,sans-serif;letter-spacing:0}td,th{border-color:#eee}.ok,.no{font-weight:normal}.ok{color:#386c49}.no{color:#9a4652}.manage{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.manage button{background:#e5edf3;border:1px solid #aebfcd;border-radius:4px;padding:5px;font-size:11px;cursor:pointer}.tile .icon img{height:64px}body{background:#dce7ef}header{background:#b4c8d9;color:#243746}.tile{background:#f1f5f8;border-color:#aebfcd}</style>
 </head>
 <body>
 
@@ -152,23 +152,27 @@ function setCrumbs(parts){
   }).join('');
 }
 
+const defaults=['Stefania','Linda','Fatima','Diana','Dara','Marem','Muhammad','Saida'];
+let prefs;try{prefs=JSON.parse(localStorage.getItem('wetalk-folder-prefs')||'null')}catch(e){}prefs=prefs||{order:defaults.slice(),pins:[],hidden:[]};
+function savePrefs(){localStorage.setItem('wetalk-folder-prefs',JSON.stringify(prefs));showStudents()}
+function manage(n,a){if(a==='pin'){prefs.pins=prefs.pins.includes(n)?prefs.pins.filter(x=>x!==n):[...prefs.pins,n]}else if(a==='hide'){if(!confirm('Скрыть папку '+n+'? Данные сохранятся.'))return;prefs.hidden.push(n)}else{let i=prefs.order.indexOf(n),j=i+(a==='left'?-1:1);if(j>=0&&j<prefs.order.length)[prefs.order[i],prefs.order[j]]=[prefs.order[j],prefs.order[i]]}savePrefs()}
 async function showStudents(){
   setCrumbs([{label:'Students'}]);
   content.innerHTML = '<div class="loading">Загружаю…</div>';
   try{
     const index = await fetchJson('results/index.json');
-    const names = ['Stefania','Linda','Fatima','Diana','Dara','Marem','Muhammad','Saida'];
-    if(!names.length){
+    const names = prefs.order.filter(n=>!prefs.hidden.includes(n)).sort((a,b)=>Number(prefs.pins.includes(b))-Number(prefs.pins.includes(a)));
+    if(!names.length && !prefs.hidden.length){
       content.innerHTML = '<div class="empty">Пока ни одна студентка не прошла ни одного урока.</div>';
       return;
     }
     content.innerHTML =
-      '<div class="refresh" data-nav="students">↻ обновить</div>' +
+      '<div class="refresh" data-nav="students">↻ обновить</div> <button class="refresh" data-restore>Восстановить скрытые</button>' +
       '<div class="grid">' +
       names.map(n => {
         const count = ((index || {})[n] || []).length;
         return '<div class="tile" data-nav="student" data-student="' + escapeHtml(n) + '">' +
-          '<div class="icon"><img src="assets/folder-icon.png" alt=""></div>' +
+          '<div class="icon"><img src="assets/folder-icon.png" alt=""></div>' + '<div class="manage">'+[['left','←'],['right','→'],['pin',prefs.pins.includes(n)?'Открепить':'Закрепить'],['hide','Скрыть']].map(([a,t])=>'<button data-manage="'+a+'" data-name="'+escapeHtml(n)+'">'+t+'</button>').join('')+'</div>' +
           '<div class="name">' + escapeHtml(n) + '</div>' +
           '<div class="meta">' + count + ' ' + pluralLessons(count) + '</div>' +
         '</div>';
@@ -260,7 +264,7 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function handleNavClick(e){
+function handleNavClick(e){ const m=e.target.closest('[data-manage]');if(m){manage(m.dataset.name,m.dataset.manage);return}if(e.target.closest('[data-restore]')){prefs.hidden=[];savePrefs();return}
   const el = e.target.closest('[data-nav]');
   if(!el) return;
   const nav = el.getAttribute('data-nav');
