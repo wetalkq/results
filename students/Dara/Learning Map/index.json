@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "topic": "Bimbo Stoicism",
+    "date": "",
+    "homework": "",
+    "deadline": "",
+    "checks": [
+      {
+        "date": "19.12.2026",
+        "score": "",
+        "comment": "По словам Дары, грамматика и лексика понятны. Вопросов по уроку нет."
+      }
+    ]
+  },
+  {
+    "topic": "Gap Year (часть урока)",
+    "date": "19.12.2026",
+    "homework": "",
+    "deadline": "",
+    "checks": [
+      {
+        "date": "19.12.2026",
+        "score": "",
+        "comment": "Таргетная лексика: step out of your comfort zone; broaden your horizons; gain hands-on experience; pursue your passion; recharge your batteries; make ends meet; take on temporary work; make the most of your time. Вся лексика усвоена. Дара сообщила, что материал понятен и она хорошо попрактиковалась."
+      },
+      {
+        "date": "19.12.2026",
+        "score": "100%",
+        "comment": "Reading"
+      },
+      {
+        "date": "19.12.2026",
+        "score": "95%",
+        "comment": "Speaking"
+      }
+    ]
+  }
+]
