@@ -1,0 +1,15 @@
+[
+  {
+    "eventId": "qa-email-off-20261220-01",
+    "time": "20.12.2026 11:47:34",
+    "receivedAt": "20.12.2026 11:47:34",
+    "lesson": "System QA — Telegram only",
+    "name": "Test123",
+    "kind": "SYSTEM TEST",
+    "phrase": "Email disabled check",
+    "chosen": "test",
+    "answer": "test",
+    "correct": "верно",
+    "page": "/system-qa"
+  }
+]
