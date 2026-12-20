@@ -115,6 +115,15 @@ body{font:400 14px/1.6 var(--body);background:#494a32;background-image:repeating
 .archive-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-10px 0 15px;color:#865568;font-size:11px}.archive-actions span{font-size:11px;color:#8b4258}.small-link{background:none;border:none;color:#8b4258;font:400 11px/1.5 var(--body);padding:3px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.small-link:disabled{opacity:.55;cursor:default}.history-note{font:400 11px/1.6 var(--body);color:#835265;margin:8px 0 15px}.legacy-tool{text-align:center;margin:3px 0 4px}.folder-menu-toggle{position:absolute;top:3px;right:4px;z-index:3;display:grid;place-items:center;width:25px;height:24px;padding:0;border:0;background:transparent;color:#e6b5c3;font:700 14px/1 var(--body);cursor:pointer}.folder-menu-toggle:focus-visible{outline:2px solid #e6b5c3;outline-offset:0}.folder-menu{position:absolute;z-index:20;right:0;top:26px;background:#fbf6eb;border:1px solid #bba789;box-shadow:0 6px 14px #30271f33;min-width:145px;padding:4px}.folder-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 8px;color:#85485b;font:400 11px/1.4 var(--body);cursor:pointer}.folder-menu button:hover{background:#eee3cf}.folder-menu .folder-drag{cursor:grab;touch-action:none}.folder-item:has(.folder-menu:not([hidden])){z-index:21}.table-scroll table{min-width:850px;table-layout:fixed}td:first-child{white-space:normal}.plot-labels{height:auto}.plot-labels div{font-size:10px;line-height:1.2}.plot{grid-template-rows:1fr 38px}.lesson-title{font-size:19px;line-height:1.55}.lesson-link{min-height:77px}.lesson-link .lesson-level{font-size:11px}.lesson-name{overflow-wrap:anywhere}.cover h1{overflow-wrap:anywhere}.archive-empty{padding:25px 12px}.intro + .history-note{margin-top:-17px}.error-term{overflow-wrap:anywhere}.history-note:empty{display:none}.archive-actions [hidden]{display:none!important}
 @media(max-width:480px){.archive-actions{margin:0 0 12px;gap:9px}.folder-menu-toggle{width:24px;height:22px;right:3px;top:2px}.lesson-title{font-size:15px}.plot-labels div{font-size:9px}.history-note{font-size:10px}}
 
+
+/* Persistent page navigation, matching the olive archive binding. */
+.page-scroll-controls{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;gap:6px;align-items:center}
+.page-scroll-button{width:44px;height:44px;border:1px solid #a69b73;border-radius:2px;background:#4b4d34;color:#f2d5dc;display:grid;place-items:center;padding:0;box-shadow:0 2px 6px #30271f36;touch-action:manipulation}
+.page-scroll-button:hover:not(:disabled){background:#5b5d40;border-color:#c3b38a}
+.page-scroll-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.page-scroll-button:focus-visible{outline:2px solid #b67590;outline-offset:3px}
+@media(min-width:1200px){.page-scroll-controls{right:max(14px,calc((100vw - 1070px)/2 - 58px))}}
+@media(max-width:600px){.page-scroll-controls{right:max(10px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-direction:row;gap:5px}.shell{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -192,6 +201,22 @@ body{font:400 14px/1.6 var(--body);background:#494a32;background-image:repeating
 <div class="chapter-divider" aria-hidden="true"></div>
 <footer class="foot"><span class="script">We Talk</span><span>Архив результатов We Talk</span></footer>
 </main>
+<nav class="page-scroll-controls" aria-label="Прокрутка страницы">
+<button class="page-scroll-button" id="page-scroll-up" type="button" aria-label="В начало страницы" title="В начало страницы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+<button class="page-scroll-button" id="page-scroll-down" type="button" aria-label="В конец страницы" title="В конец страницы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+</nav>
+<script>
+(function(){
+ function go(toEnd){
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root=document.scrollingElement||document.documentElement;
+  window.scrollTo({top:toEnd?root.scrollHeight:0,behavior:reduced?'instant':'smooth'});
+ }
+ document.getElementById('page-scroll-up').addEventListener('click',function(){go(false)});
+ document.getElementById('page-scroll-down').addEventListener('click',function(){go(true)});
+})();
+</script>
+
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
