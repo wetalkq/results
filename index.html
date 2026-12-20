@@ -124,6 +124,13 @@ body{font:400 14px/1.6 var(--body);background:#494a32;background-image:repeating
 .page-scroll-button:focus-visible{outline:2px solid #b67590;outline-offset:3px}
 @media(min-width:1200px){.page-scroll-controls{right:max(14px,calc((100vw - 1070px)/2 - 58px))}}
 @media(max-width:600px){.page-scroll-controls{right:max(10px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-direction:row;gap:5px}.shell{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+
+/* Internal archive history, alongside the vertical scroll controls. */
+.page-scroll-controls{display:grid;grid-template-columns:repeat(2,44px);gap:6px}
+.page-scroll-button.archive-history-button{border-color:#b9909c}
+.page-scroll-button:disabled{opacity:.55;color:#e3c4cc;box-shadow:none}
+@media(min-width:1200px){.page-scroll-controls{right:max(12px,calc((100vw - 1070px)/2 - 108px))}}
+@media(max-width:600px){.page-scroll-controls{display:flex;flex-direction:row;gap:5px}.archive-history-button:nth-child(2){margin-right:5px}}
 </style>
 </head>
 <body>
@@ -201,7 +208,9 @@ body{font:400 14px/1.6 var(--body);background:#494a32;background-image:repeating
 <div class="chapter-divider" aria-hidden="true"></div>
 <footer class="foot"><span class="script">We Talk</span><span>Архив результатов We Talk</span></footer>
 </main>
-<nav class="page-scroll-controls" aria-label="Прокрутка страницы">
+<nav class="page-scroll-controls" aria-label="Навигация по архиву">
+<button class="page-scroll-button archive-history-button" id="archive-history-back" type="button" aria-label="Назад по сайту" title="Назад по сайту" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button class="page-scroll-button archive-history-button" id="archive-history-forward" type="button" aria-label="Вперёд по сайту" title="Вперёд по сайту" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <button class="page-scroll-button" id="page-scroll-up" type="button" aria-label="В начало страницы" title="В начало страницы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
 <button class="page-scroll-button" id="page-scroll-down" type="button" aria-label="В конец страницы" title="В конец страницы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
 </nav>
@@ -240,7 +249,36 @@ async function loadIndex(){const data=await fetchJSON('results/index.json');if(!
 function closeMenus(){document.querySelectorAll('.folder-menu').forEach(x=>x.hidden=true);document.querySelectorAll('.folder-menu-toggle').forEach(x=>x.setAttribute('aria-expanded','false'))}
 function manage(n,a){if(a==='pin')prefs.pins=prefs.pins.includes(n)?prefs.pins.filter(x=>x!==n):[...prefs.pins,n];else if(a==='hide'){if(!confirm('Скрыть папку '+n+'? Ответы сохранятся.'))return;if(!prefs.hidden.includes(n))prefs.hidden.push(n)}else{const i=prefs.order.indexOf(n),j=i+(a==='left'?-1:1);if(i>=0&&j>=0&&j<prefs.order.length)[prefs.order[i],prefs.order[j]]=[prefs.order[j],prefs.order[i]]}storePrefs();homeRender()}
 function crumb(label,action,n){return '<button type="button" data-action="'+action+'"'+(n?' data-student="'+esc(n)+'"':'')+'>'+esc(label)+'</button>'}
-function showView(page,student,lesson){routeState={page,student,lesson};const v=++version;$('archive-view').hidden=page!=='home';$('student-view').hidden=page!=='student';$('lesson-view').hidden=page!=='lesson';$('archive-crumbs').innerHTML=page==='home'?'<span class="crumb-current">All Results</span>':crumb('All Results','home')+'<span aria-hidden="true">/</span>'+(page==='student'?'<span class="crumb-current">'+esc(student)+'</span>':crumb(student,'student',student)+'<span aria-hidden="true">/</span><span class="crumb-current">'+esc(lesson)+'</span>');document.title='We Talk — '+(lesson||student||'All Results');try{window.scrollTo(0,0)}catch(e){}return v}
+
+// History is limited to this open archive, so Back never leaves the site.
+let archiveTrail=[],archiveTrailIndex=-1,replayArchiveRoute=false;
+function refreshArchiveArrows(){
+ $('archive-history-back').disabled=archiveTrailIndex<=0;
+ $('archive-history-forward').disabled=archiveTrailIndex<0||archiveTrailIndex>=archiveTrail.length-1;
+}
+function rememberArchiveRoute(route){
+ const old=archiveTrail[archiveTrailIndex];
+ if(!replayArchiveRoute&&(!old||old.page!==route.page||old.student!==route.student||old.lesson!==route.lesson)){
+  archiveTrail=archiveTrail.slice(0,archiveTrailIndex+1);
+  archiveTrail.push({...route});
+  archiveTrailIndex=archiveTrail.length-1;
+ }
+ refreshArchiveArrows();
+}
+function moveArchiveHistory(direction){
+ const next=archiveTrailIndex+direction;
+ if(next<0||next>=archiveTrail.length)return;
+ const route=archiveTrail[next];
+ archiveTrailIndex=next;replayArchiveRoute=true;
+ try{
+  if(route.page==='home')showHome();
+  else if(route.page==='student')showStudent(route.student);
+  else if(route.page==='lesson')showLesson(route.student,route.lesson);
+ }finally{replayArchiveRoute=false;refreshArchiveArrows()}
+}
+$('archive-history-back').addEventListener('click',()=>moveArchiveHistory(-1));
+$('archive-history-forward').addEventListener('click',()=>moveArchiveHistory(1));
+function showView(page,student,lesson){routeState={page,student,lesson};rememberArchiveRoute(routeState);const v=++version;$('archive-view').hidden=page!=='home';$('student-view').hidden=page!=='student';$('lesson-view').hidden=page!=='lesson';$('archive-crumbs').innerHTML=page==='home'?'<span class="crumb-current">All Results</span>':crumb('All Results','home')+'<span aria-hidden="true">/</span>'+(page==='student'?'<span class="crumb-current">'+esc(student)+'</span>':crumb(student,'student',student)+'<span aria-hidden="true">/</span><span class="crumb-current">'+esc(lesson)+'</span>');document.title='We Talk — '+(lesson||student||'All Results');try{window.scrollTo(0,0)}catch(e){}return v}
 async function showHome(){const v=showView('home');homeRender();$('archive-status').textContent='Загружаю список уроков…';try{await loadIndex();if(v!==version)return;homeRender();$('archive-status').textContent=''}catch(e){if(v===version)$('archive-status').textContent='Не удалось обновить результаты. Нажми «Обновить» для повторной попытки.'}}
 function correctValue(r){if(r.correct===true||r.correct==='верно'||r.correct==='true')return true;if(r.correct===false||r.correct==='неверно'||r.correct==='false')return false;return null}
 function isMarker(r){return r.kind==='WT_VISIT_V1'||r.eventType==='visit'}
