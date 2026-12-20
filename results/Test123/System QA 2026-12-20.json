@@ -11,5 +11,18 @@
     "answer": "test",
     "correct": "верно",
     "page": "/system-qa"
+  },
+  {
+    "eventId": "qa-20261220-visit",
+    "time": "20.12.2026 22:47:46",
+    "receivedAt": "20.12.2026 22:47:56",
+    "lesson": "System QA 2026-12-20",
+    "name": "Test123",
+    "kind": "WT_VISIT_V1",
+    "phrase": "TEST — проверка учёта посещений",
+    "chosen": "",
+    "answer": "",
+    "correct": "",
+    "page": "/system-qa.html#wt_v=qa-20261220-visit&wt_a=&wt_e=qa-20261220-visit"
   }
 ]
