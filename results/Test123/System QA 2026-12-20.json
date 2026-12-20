@@ -11,5 +11,18 @@
     "answer": "test",
     "correct": "верно",
     "page": "/system-qa"
+  },
+  {
+    "eventId": "83632d01-0510-434a-94f3-aa5c3dee56a5",
+    "time": "20.12.2026 22:58:15",
+    "receivedAt": "20.12.2026 22:58:21",
+    "lesson": "System QA 2026-12-20",
+    "name": "Test123",
+    "kind": "WT_VISIT_V1",
+    "phrase": "Посещение урока",
+    "chosen": "",
+    "answer": "",
+    "correct": "",
+    "page": "/system-qa.html#wt_v=b3c0a5d9-6831-439e-9869-e733dbad5037&wt_a=&wt_e=83632d01-0510-434a-94f3-aa5c3dee56a5&wt_t=2026-12-20T19%3A58%3A15.457Z"
   }
 ]
