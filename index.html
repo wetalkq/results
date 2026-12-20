@@ -241,14 +241,10 @@ async function showStudents(){content.classList.toggle('record-theme',false); co
   }
 }
 
-async function showProfile(studentName){content.classList.toggle('record-theme',true);++viewVersion;
-setCrumbs([{label:'Students',nav:'students'},{label:studentName}]);
-content.innerHTML='<div class="grid"><button class="tile pink" data-nav="results" data-student="'+escapeHtml(studentName)+'"><div class="name">Results</div><div class="meta">Ответы и статистика</div></button></div>';
-}
 async function showLessons(studentName){content.classList.toggle('record-theme',true);const version=++viewVersion;
   setCrumbs([
     {label:'Students', nav:'students'},
-    {label: studentName, nav:'student'}, {label:'Results'}
+    {label: studentName}
   ]);
   content.innerHTML = '<div class="loading">Загружаю…</div>';
   try{
@@ -278,7 +274,6 @@ async function showAnswers(studentName, lessonName){content.classList.toggle('re
   setCrumbs([
     {label:'Students', nav:'students'},
     {label: studentName, nav: 'student'},
-    {label:'Results', nav:'results', student:studentName},
     {label: lessonName}
   ]);
   content.innerHTML = '<div class="loading">Загружаю…</div>';
@@ -328,8 +323,7 @@ function handleNavClick(e){ const toggle=e.target.closest('.menu-toggle');if(tog
   if(!el) return;
   const nav = el.getAttribute('data-nav');
   if(nav === 'students') showStudents();
-  else if(nav === 'student') showProfile(el.getAttribute('data-student'));
-  else if(nav === 'results') showLessons(el.getAttribute('data-student'));
+  else if(nav === 'student' || nav === 'results') showLessons(el.getAttribute('data-student'));
   else if(nav === 'lesson') showAnswers(el.getAttribute('data-student'), el.getAttribute('data-lesson'));
 }
 function closeMenus(){document.querySelectorAll('.folder-tools .manage').forEach(m=>m.hidden=true);document.querySelectorAll('.menu-toggle').forEach(b=>b.setAttribute('aria-expanded','false'))}
