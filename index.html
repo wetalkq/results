@@ -152,7 +152,7 @@ header .hero-frame .archive-description{top:36%;width:90%;font-size:clamp(8px,1.
   <div class="corner corner-bl"></div>
   <div class="corner corner-br"></div>
   <div class="hero-frame"><h1 class="script">We Talk</h1>
-  <p class="subtitle typewriter">Результаты студентов — по именам и по урокам</p><p class="archive-description typewriter">У каждого студента — персональная папка с двумя разделами: Learning Map и Results. Дорожные карты и результаты заданий регулярно обновляются.</p><img class="hero-dogs" src="assets/IMG_7801.jpeg" alt="Три борзые на снежном поле"></div>
+  <p class="subtitle typewriter">Результаты студентов — по именам и по урокам</p><p class="archive-description typewriter">У каждого студента — персональная папка Results с результатами выполненных HTML-уроков.</p><img class="hero-dogs" src="assets/IMG_7801.jpeg" alt="Три борзые на снежном поле"></div>
 </header>
 
 <div class="wrap">
@@ -190,7 +190,7 @@ const crumbsEl = document.getElementById('crumbs');
 function setCrumbs(parts){
   crumbsEl.innerHTML = parts.map((p, i) => {
     if(i === parts.length - 1) return '<b>' + escapeHtml(p.label) + '</b>';
-    const studentAttr = p.nav === 'student' ? ' data-student="' + escapeHtml(p.label) + '"' : '';
+    const studentAttr = p.nav === 'student' || p.nav === 'results' ? ' data-student="' + escapeHtml(p.student || p.label) + '"' : '';
     return '<a data-nav="' + escapeHtml(p.nav) + '"' + studentAttr + '>' + escapeHtml(p.label) + '</a> &nbsp;/&nbsp; ';
   }).join('');
 }
@@ -229,34 +229,7 @@ async function showStudents(){content.classList.toggle('record-theme',false); co
 
 async function showProfile(studentName){content.classList.toggle('record-theme',true);++viewVersion;
 setCrumbs([{label:'Students',nav:'students'},{label:studentName}]);
-content.innerHTML='<div class="grid"><button class="tile pink" data-nav="results" data-student="'+escapeHtml(studentName)+'"><div class="name">Results</div><div class="meta">Ответы и статистика</div></button><button class="tile blue" data-nav="map" data-student="'+escapeHtml(studentName)+'"><div class="name">Learning Map</div><div class="meta">Темы, задания и проверки</div></button></div>';
-}
-async function showMap(n){content.classList.toggle('record-theme',true);
-const version=++viewVersion;
-setCrumbs([{label:'Students',nav:'students'},{label:n,nav:'student'},{label:'Learning Map'}]);
-content.innerHTML='<div class="loading">Загружаю…</div>';
-try{
-const raw=await fetchJson('students/'+encodeURIComponent(n)+'/Learning%20Map/index.json');
-if(version!==viewVersion)return;
-const rows=Array.isArray(raw)?raw:[], e=escapeHtml;
-const skills=['Reading','Speaking','Listening','Writing','Grammar','Vocabulary'];
-const score=c=>{const m=String(c.score??'').match(/^\s*(\d+(?:\.\d+)?)\s*%?\s*$/);return m&&Number(m[1])<=100?Number(m[1]):null};
-const skill=c=>skills.find(k=>String(c.comment||'').trim().toLowerCase()===k.toLowerCase());
-const dateKey=d=>{const m=String(d||'').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);return m?m[3]+m[2]+m[1]:String(d||'')};
-const all=rows.flatMap(r=>(r.checks||[]).map(c=>({...c,topic:r.topic,date:c.date||r.date}))).sort((a,b)=>dateKey(a.date).localeCompare(dateKey(b.date)));
-const bars=skills.map(k=>{const history=all.filter(c=>skill(c)===k&&score(c)!==null),last=history[history.length-1];return '<div class="lm-skill"><div class="lm-skill-label"><span>'+k+'</span><strong>'+(last?score(last)+'%':'—')+'</strong></div><div class="lm-track"><span style="width:'+(last?score(last):0)+'%"></span></div><small class="lm-muted">'+(last?e(last.date||''):'Нет оценки')+'</small></div>'}).join('');
-const blocks=rows.map((r,i)=>{
-const checks=r.checks||[];
-let vocab=[],notes=[];
-checks.forEach(c=>{const t=String(c.comment||'');const m=t.match(/^Таргетная лексика:\s*(.*?)\.\s*(Вся лексика усвоена\..*)$/s);if(m){vocab.push(...m[1].split(';').map(x=>x.trim()).filter(Boolean));notes.push({...c,comment:m[2]});}else if(!skill(c)||score(c)===null)notes.push(c);});
-const vtable=vocab.length?'<div class="lm-sectionlabel">Vocabulary tracker</div><div class="lm-tablewrap"><table><thead><tr><th>Target vocabulary</th><th>Status</th></tr></thead><tbody>'+vocab.map(v=>'<tr><td>'+e(v)+'</td><td class="lm-status">Усвоено</td></tr>').join('')+'</tbody></table></div>':'';
-const assessments=checks.filter(c=>skill(c)&&score(c)!==null);
-return '<details id="lm-topic-'+i+'" open><summary>'+e(r.topic||'Learning block')+'<small>'+e(r.date||'Дата урока не указана')+'</small></summary><div class="lm-body">'+vtable+(assessments.length?'<div class="lm-sectionlabel">Skills assessment</div><div class="lm-tablewrap"><table><thead><tr><th>Skill</th><th>Score</th><th>Date</th></tr></thead><tbody>'+assessments.map(c=>'<tr><td>'+e(skill(c))+'</td><td>'+score(c)+'%</td><td>'+e(c.date||'')+'</td></tr>').join('')+'</tbody></table></div>':'')+(notes.length?'<div class="lm-sectionlabel">Teacher’s notes</div>'+notes.map(c=>'<div class="lm-note"><small>'+e(c.date||'')+(c.score!==undefined&&c.score!==''?' · '+e(c.score):'')+'</small>'+e(c.comment||'')+'</div>').join(''):'')+'</div></details>';
-}).join('');
-const ordered=rows.map((r,i)=>({r,i})).sort((a,b)=>dateKey(b.r.date||b.r.checks?.[0]?.date).localeCompare(dateKey(a.r.date||a.r.checks?.[0]?.date))||b.i-a.i); const nodes=list=>list.map(({r,i})=>'<button type="button" class="lm-node" data-lm-topic="'+i+'">'+e(r.topic||'Learning block')+'<small>'+e(r.date||'')+'</small></button>').join('');
-content.innerHTML='<section class="lm"><div class="lm-head"><div class="lm-kicker">We Talk · Personal learning map</div><h2>'+e(n)+'</h2><div class="lm-muted">'+rows.length+' · Учебные блоки</div></div><section class="lm-panel lm-tree"><h3>Learning journey</h3><div class="lm-root">Learning Map</div>'+(rows.length?'<div class="lm-branches">'+nodes(ordered.slice(0,5))+'</div>'+(ordered.length>5?'<details class="lm-older"><summary>Все предыдущие темы ('+(ordered.length-5)+')</summary><div class="lm-branches">'+nodes(ordered.slice(5))+'</div></details>':''):'<p class="lm-muted">Учебные блоки пока не добавлены.</p>')+'</section><section class="lm-panel"><h3>Skills overview</h3><div class="lm-skills">'+bars+'</div></section><section class="lm-panel"><h3>Lesson timeline</h3>'+(blocks||'<p class="lm-muted">История занятий пока пуста.</p>')+'</section></section>';
-content.querySelectorAll('[data-lm-topic]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById('lm-topic-'+b.dataset.lmTopic);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}}));
-}catch(err){if(version===viewVersion)content.textContent=err.message;}
+content.innerHTML='<div class="grid"><button class="tile pink" data-nav="results" data-student="'+escapeHtml(studentName)+'"><div class="name">Results</div><div class="meta">Ответы и статистика</div></button></div>';
 }
 async function showLessons(studentName){content.classList.toggle('record-theme',true);
   setCrumbs([
@@ -289,6 +262,7 @@ async function showAnswers(studentName, lessonName){content.classList.toggle('re
   setCrumbs([
     {label:'Students', nav:'students'},
     {label: studentName, nav: 'student'},
+    {label:'Results', nav:'results', student:studentName},
     {label: lessonName}
   ]);
   content.innerHTML = '<div class="loading">Загружаю…</div>';
@@ -338,7 +312,6 @@ function handleNavClick(e){ const toggle=e.target.closest('.menu-toggle');if(tog
   if(nav === 'students') showStudents();
   else if(nav === 'student') showProfile(el.getAttribute('data-student'));
   else if(nav === 'results') showLessons(el.getAttribute('data-student'));
-  else if(nav === 'map') showMap(el.getAttribute('data-student'));
   else if(nav === 'lesson') showAnswers(el.getAttribute('data-student'), el.getAttribute('data-lesson'));
 }
 function closeMenus(){document.querySelectorAll('.folder-tools .manage').forEach(m=>m.hidden=true);document.querySelectorAll('.menu-toggle').forEach(b=>b.setAttribute('aria-expanded','false'))}
