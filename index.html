@@ -145,6 +145,7 @@ header .hero-frame .archive-description{top:36%;width:90%;font-size:clamp(8px,1.
 
 /* Compact text-only archive header */
 header{background:#dce7ef;padding:18px 12px 4px;overflow:visible}header .hero-frame{width:100%;margin:0 auto}header .hero-frame h1,header .hero-frame p.subtitle{position:static;transform:none;text-shadow:none;color:#233647;pointer-events:auto}header .hero-frame h1{font-size:clamp(28px,4vw,36px);line-height:1.15;margin:0 0 7px}header .hero-frame p.subtitle{font-size:12px;line-height:1.4;letter-spacing:.5px;text-transform:none;padding:0}.wrap{padding-top:12px}.crumbs{margin-bottom:12px}.refresh{margin-bottom:12px}
+.back-button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 14px;margin:0 12px 0 0;border:1px solid #91aabd;border-radius:6px;background:#edf4f8;color:#233647;font:14px Arial,sans-serif;cursor:pointer;vertical-align:middle}.back-button:hover{background:#cbdde9}.back-button:focus-visible{outline:2px solid #536e84;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -190,7 +191,9 @@ const content = document.getElementById('content');
 const crumbsEl = document.getElementById('crumbs');
 
 function setCrumbs(parts){
-  crumbsEl.innerHTML = parts.map((p, i) => {
+  const parent = parts.length > 1 ? parts[parts.length-2] : null;
+  const back = parent ? '<button type="button" class="back-button" data-nav="'+escapeHtml(parent.nav)+'"'+(parent.nav==='student'||parent.nav==='results'?' data-student="'+escapeHtml(parent.student||parent.label)+'"':'')+'>← Назад</button>' : '';
+  crumbsEl.innerHTML = back + parts.map((p, i) => {
     if(i === parts.length - 1) return '<b>' + escapeHtml(p.label) + '</b>';
     const studentAttr = p.nav === 'student' || p.nav === 'results' ? ' data-student="' + escapeHtml(p.student || p.label) + '"' : '';
     return '<a data-nav="' + escapeHtml(p.nav) + '"' + studentAttr + '>' + escapeHtml(p.label) + '</a> &nbsp;/&nbsp; ';
@@ -233,7 +236,7 @@ async function showProfile(studentName){content.classList.toggle('record-theme',
 setCrumbs([{label:'Students',nav:'students'},{label:studentName}]);
 content.innerHTML='<div class="grid"><button class="tile pink" data-nav="results" data-student="'+escapeHtml(studentName)+'"><div class="name">Results</div><div class="meta">Ответы и статистика</div></button></div>';
 }
-async function showLessons(studentName){content.classList.toggle('record-theme',true);
+async function showLessons(studentName){content.classList.toggle('record-theme',true);const version=++viewVersion;
   setCrumbs([
     {label:'Students', nav:'students'},
     {label: studentName, nav:'student'}, {label:'Results'}
@@ -241,6 +244,7 @@ async function showLessons(studentName){content.classList.toggle('record-theme',
   content.innerHTML = '<div class="loading">Загружаю…</div>';
   try{
     const index = await fetchJson('results/index.json');
+    if(version!==viewVersion)return;
     const lessons = (index && index[studentName]) || [];
     if(!lessons.length){
       content.innerHTML = '<div class="empty">Пока нет уроков.</div>';
@@ -256,11 +260,12 @@ async function showLessons(studentName){content.classList.toggle('record-theme',
       }).join('') +
       '</div>';
   }catch(err){
+    if(version!==viewVersion)return;
     content.innerHTML = '<div class="err">' + escapeHtml(err.message) + '</div>';
   }
 }
 
-async function showAnswers(studentName, lessonName){content.classList.toggle('record-theme',true);
+async function showAnswers(studentName, lessonName){content.classList.toggle('record-theme',true);const version=++viewVersion;
   setCrumbs([
     {label:'Students', nav:'students'},
     {label: studentName, nav: 'student'},
@@ -271,6 +276,7 @@ async function showAnswers(studentName, lessonName){content.classList.toggle('re
   try{
     const path = 'results/' + encodeURIComponent(sanitizePathPart(studentName)) + '/' + encodeURIComponent(sanitizePathPart(lessonName)) + '.json';
     const rows = await fetchJson(path);
+    if(version!==viewVersion)return;
     if(!rows || !rows.length){
       content.innerHTML = '<div class="empty">Пока нет ответов по этому уроку.</div>';
       return;
@@ -292,6 +298,7 @@ async function showAnswers(studentName, lessonName){content.classList.toggle('re
       }).join('') +
       '</tbody></table></div>';
   }catch(err){
+    if(version!==viewVersion)return;
     content.innerHTML = '<div class="err">' + escapeHtml(err.message) + '</div>';
   }
 }
