@@ -492,5 +492,18 @@
     "answer": "for",
     "correct": "верно",
     "page": "/spongebob-present-simple.html"
+  },
+  {
+    "eventId": "495e4faf-a3e2-477b-846e-490818793de6",
+    "time": "25.12.2026 10:50:59",
+    "receivedAt": "25.12.2026 10:55:26",
+    "lesson": "Present Simple — Bikini Bottom",
+    "name": "Muhammad",
+    "kind": "WT_VISIT_V1",
+    "phrase": "Посещение урока",
+    "chosen": "",
+    "answer": "",
+    "correct": "",
+    "page": "/spongebob-present-simple.html#wt_v=b2883615-bccd-408a-9f92-e8166862f17b&wt_a=&wt_e=495e4faf-a3e2-477b-846e-490818793de6&wt_t=2026-12-25T07%3A50%3A59.866Z"
   }
 ]
