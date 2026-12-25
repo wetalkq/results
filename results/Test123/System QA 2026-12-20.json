@@ -11,5 +11,18 @@
     "answer": "test",
     "correct": "верно",
     "page": "/system-qa"
+  },
+  {
+    "eventId": "bb13deac-e963-4bc3-8521-f25269ff327f",
+    "time": "25.12.2026 15:33:18",
+    "receivedAt": "25.12.2026 15:33:18",
+    "lesson": "System QA 2026-12-20",
+    "name": "Test123",
+    "kind": "SYSTEM QA",
+    "phrase": "Synthetic completion protocol check",
+    "chosen": "test",
+    "answer": "test",
+    "correct": "верно",
+    "page": "/system-qa#wt_v=cad651e9-1290-4ca2-82a0-87d73a6e7374&wt_a=55bd3cd5-a480-4d81-a528-273a7361b80f&wt_e=bb13deac-e963-4bc3-8521-f25269ff327f&wt_t=2026-12-25T12:33:10.592856+00:00&wt_q=q-0-0&wt_r=1"
   }
 ]
