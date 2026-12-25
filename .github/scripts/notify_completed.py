@@ -38,7 +38,10 @@ def completions(before, after):
         if row.get("kind") != MARKER:
             value = grade(row)
             if question and value is not None and str(row.get("chosen") or "").strip():
-                answers.setdefault(key, {})[question] = value
+                fragment = urllib.parse.parse_qs(str(row.get("page") or "").partition("#")[2])
+                try: revision = int((fragment.get("wt_r") or ["1"])[0])
+                except ValueError: continue
+                if revision > 0: answers.setdefault(key, {}).setdefault(question, {})[revision] = value
             continue
         if key in notified: continue
         # A completion marker must agree with the actual preceding stored answers.
@@ -46,7 +49,11 @@ def completions(before, after):
             claim = json.loads(row["chosen"])
             total, correct, incorrect = claim["total"], claim["correct"], claim["incorrect"]
         except (ValueError, KeyError, TypeError): continue
-        actual = answers.get(key, {})
+        versions = claim.get("versions", {})
+        if not isinstance(versions, dict) or any(type(v) is not int or v < 1 for v in versions.values()): continue
+        history = answers.get(key, {})
+        if not set(versions).issubset(history): continue
+        actual = {q: revisions[versions.get(q, 1)] for q, revisions in history.items() if versions.get(q, 1) in revisions}
         if any(type(x) is not int for x in (total, correct, incorrect)): continue
         if not 0 < total <= 1000 or len(actual) != total: continue
         if sum(actual.values()) != correct or total - correct != incorrect: continue
@@ -133,7 +140,13 @@ def self_test():
     assert len(list(completions([], [a,b,m,c,d]))) == 2
     assert list(completions([], [a,row("b","other","q2"),m])) == []
     assert list(completions([], [row("a","blank","q1",chosen=""),b,m])) == []
-    print("All 11 isolated completion checks passed; no Telegram calls made.")
+    revised = row("a","e6","q1",False)
+    revised["page"] += "&wt_r=2"
+    revised_marker = marker("a","e7",2,0,2)
+    revised_marker["chosen"] = json.dumps(dict(total=2,correct=0,incorrect=2,versions={"q1":2}))
+    assert len(list(completions([], [revised,a,b,revised_marker]))) == 1
+    assert len(list(completions([], [a,revised,b,m]))) == 1
+    print("All 13 isolated completion checks passed; no Telegram calls made.")
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv: self_test()
