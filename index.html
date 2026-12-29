@@ -205,6 +205,15 @@ tbody tr:last-child td{border-bottom:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
 @media (min-width:851px) and (max-width:1309px){.shell{padding-bottom:85px}.page-scroll-controls{flex-direction:row}}
+
+/* Light editorial typography and compact, legible folder labels. */
+.brand,.foot .script,.archive-title,.cover h1,.section-title,.trend-title,.lesson-title,.folder-name{font-weight:400;letter-spacing:-.025em}
+.archive-title{font-size:clamp(25px,3.8vw,34px)}
+.cover h1{font-size:clamp(23px,3.5vw,31px)}
+.student-folder{grid-template-columns:29px minmax(0,1fr);column-gap:9px;padding-right:27px}
+.folder-name{font-size:14px;letter-spacing:-.02em}
+@media(max-width:600px){.student-folder{grid-template-columns:25px minmax(0,1fr);column-gap:6px;padding-right:24px}.folder-name{font-size:13px}}
+@media(max-width:360px){.student-folder{grid-template-columns:20px minmax(0,1fr);column-gap:5px}}
 </style>
 </head>
 <body>
